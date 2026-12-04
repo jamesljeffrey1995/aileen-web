@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Click me</title>
+<meta name="theme-color" content="#ffe3ec">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at 30% 20%, #fff0f5 0%, #ffd6e4 50%, #ffb8d0 100%);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; color: #7a1f45;
+  }
+  .stage { position: relative; z-index: 2; text-align: center; padding: 24px; width: 100%; }
+
+  #clickBtn {
+    font: inherit; font-size: clamp(1.6rem, 6vw, 2.4rem); font-weight: 700;
+    padding: 0.7em 1.8em; border: none; border-radius: 999px; cursor: pointer;
+    color: #fff; background: linear-gradient(135deg, #d81b60, #ad1457);
+    box-shadow: 0 10px 30px rgba(232, 52, 111, .45);
+    animation: pulse 1.8s ease-in-out infinite;
+    transition: transform .15s;
+  }
+  #clickBtn:hover { transform: scale(1.08); }
+  #clickBtn:focus-visible { outline: 4px solid #7a1f45; outline-offset: 4px; }
+  @keyframes pulse { 50% { transform: scale(1.06); box-shadow: 0 14px 40px rgba(232, 52, 111, .6); } }
+
+  #reveal { display: none; }
+  #reveal.show { display: block; animation: pop .9s cubic-bezier(.2, 1.4, .4, 1) both; }
+  @keyframes pop { from { opacity: 0; transform: scale(.3) rotate(-8deg); } to { opacity: 1; transform: none; } }
+
+  .card {
+    display: inline-block; background: #fff; padding: 14px 14px 22px; border-radius: 18px;
+    box-shadow: 0 20px 60px rgba(122, 31, 69, .35); max-width: min(92vw, 460px); width: 100%;
+  }
+  .card svg { width: 100%; height: auto; display: block; border-radius: 10px; }
+  .caption { margin-top: 14px; font-size: 1.1rem; font-style: italic; color: #b03b6a; }
+
+  .heart { position: fixed; bottom: -40px; z-index: 1; pointer-events: none; animation: rise linear forwards; }
+  @keyframes rise { to { transform: translateY(-115vh) rotate(25deg); opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    #clickBtn, #reveal.show { animation: none; }
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+  <button id="clickBtn" type="button">Click me</button>
+
+  <div id="reveal" aria-live="polite">
+    <div class="card">
+      <svg viewBox="0 0 400 400" role="img" aria-label="A big red heart with the words I love you">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffe3ec"/><stop offset="1" stop-color="#ffc2d8"/>
+          </linearGradient>
+          <linearGradient id="hg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#e0306f"/><stop offset="1" stop-color="#ad1457"/>
+          </linearGradient>
+          <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="8" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <path id="h" d="M0 -6 C-14 -22 -34 -4 0 22 C34 -4 14 -22 0 -6Z"/>
+        </defs>
+        <rect width="400" height="400" fill="url(#sky)"/>
+
+        <!-- scattered little hearts -->
+        <g fill="#ff9bbd" opacity=".7">
+          <use href="#h" transform="translate(50 60) scale(.6)"/>
+          <use href="#h" transform="translate(340 50) scale(.8)"/>
+          <use href="#h" transform="translate(360 190) scale(.5)"/>
+          <use href="#h" transform="translate(35 210) scale(.7)"/>
+          <use href="#h" transform="translate(70 340) scale(.5)"/>
+          <use href="#h" transform="translate(335 335) scale(.7)"/>
+          <use href="#h" transform="translate(200 35) scale(.45)"/>
+        </g>
+
+        <!-- big heart -->
+        <g filter="url(#glow)">
+          <path d="M200 340 C60 230 60 110 130 95 C170 87 192 112 200 135 C208 112 230 87 270 95 C340 110 340 230 200 340Z"
+                fill="url(#hg)"/>
+        </g>
+        <path d="M105 125 C112 105 135 100 150 110" stroke="#fff" stroke-opacity=".6" stroke-width="9" stroke-linecap="round" fill="none"/>
+
+        <text x="200" y="218" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif"
+              font-size="54" font-style="italic" font-weight="700" fill="#fff">I love you</text>
+      </svg>
+    </div>
+    <p class="caption">Always &amp; forever 💕</p>
+  </div>
+</main>
+
+<script>
+  const btn = document.getElementById('clickBtn');
+  const reveal = document.getElementById('reveal');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function hearts(n) {
+    if (reduce) return;
+    const glyphs = ['💖', '💗', '💕', '❤️', '💘'];
+    for (let i = 0; i < n; i++) {
+      const el = document.createElement('span');
+      el.className = 'heart';
+      el.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.fontSize = 18 + Math.random() * 30 + 'px';
+      el.style.animationDuration = 4 + Math.random() * 4 + 's';
+      el.style.animationDelay = Math.random() * 1.5 + 's';
+      document.body.appendChild(el);
+      el.addEventListener('animationend', () => el.remove());
+    }
+  }
+
+  btn.addEventListener('click', () => {
+    btn.style.display = 'none';
+    reveal.classList.add('show');
+    hearts(40);
+    setInterval(() => hearts(6), 2500);
+  });
+</script>
+</body>
+</html>
